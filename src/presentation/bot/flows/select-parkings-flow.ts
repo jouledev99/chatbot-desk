@@ -15,9 +15,7 @@ export const selectParkingsFlow = addKeyword<Provider, Database>(EVENTS.ACTION)
         const datasource = new MongoParkingDatasource();
         const parkingRepository = new ParkingRepositoryImpl(datasource);
         const city: CityEntity = state.get("selectedCity");
-
         const parkings = await parkingRepository.getByCity(city.id);
-
         await state.update({ parkings: parkings });
         const message = makeParkingsString(parkings);
         return await flowDynamic(message);

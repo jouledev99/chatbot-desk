@@ -7,16 +7,16 @@ import { ParkingEntity } from "../../../domain/entities/parking.entity";
 import { strings } from "../../../config/strings";
 import { CityEntity } from "../../../domain/entities/city.entity";
 import { SendMessageComment } from "../../../domain/use-cases/messages/send-message-comment";
-import { MessageService } from '../../messages/message.service';
+import { MessageService } from "../../messages/message.service";
 import { envs } from "../../../config/plugins/envs.plugin";
 
 const emailService = new EmailService();
-const messageService=new MessageService()
+const messageService = new MessageService();
 
 export const commentFlow = addKeyword<Provider, Database>(EVENTS.ACTION).addAnswer(
     strings.es.whatsappBot.makeComment,
     { capture: true },
-    async (ctx, { state, flowDynamic, endFlow }) => {
+    async (ctx, { state, flowDynamic, endFlow, globalState }) => {
         //await flowDynamic(strings.es.whatsappBot.messageDelivered);
         //TODO: SAVE COMMENT
 
@@ -33,10 +33,10 @@ export const commentFlow = addKeyword<Provider, Database>(EVENTS.ACTION).addAnsw
             title,
             emailHTML(ctx.from, title, ctx.body)
         );
-        
-        new SendMessageComment(messageService).execute(envs.ADMON_PHONE,title,ctx.body,ctx.from)
 
-    
+        new SendMessageComment(messageService).execute(envs.ADMON_PHONE, title, ctx.body, ctx.from);
+        state.clear();
+        globalState.clear();
         return endFlow(strings.es.whatsappBot.messageDelivered);
     }
 );

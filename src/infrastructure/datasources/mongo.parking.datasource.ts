@@ -2,6 +2,7 @@ import { ParkingDatasource } from "../../domain/datasources/parking.datasource";
 import { ParkingModel } from "../../data/mongo";
 import { ParkingEntity } from "../../domain/entities/parking.entity";
 import { CreateParkingDto } from "../../domain/dtos";
+import mongoose from "mongoose";
 
 export class MongoParkingDatasource implements ParkingDatasource {
     async getById(parkingId: string): Promise<ParkingEntity> {
@@ -25,7 +26,6 @@ export class MongoParkingDatasource implements ParkingDatasource {
     }
 
     async saveParking(createParkingDto: CreateParkingDto): Promise<ParkingEntity> {
-        
         const parking = new ParkingModel(createParkingDto.createParkingDto);
         await parking.save();
         return ParkingEntity.fromObject(parking);

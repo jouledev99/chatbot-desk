@@ -15,6 +15,17 @@ export class ParkingController {
             res.status(400).json({ error });
         }
     };
+    public getAll: RequestHandler = async (req: Request, res: Response) => {
+
+        try {
+            const parkings = await this.parkingRepository.getAll();
+            return res.json(parkings);
+        } catch (error) {
+            res.status(400).json({ error });
+        }
+    };
+
+
 
     public getByCity: RequestHandler = async (req: Request, res: Response) => {
         const { cityId } = req.params;

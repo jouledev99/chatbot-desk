@@ -13,7 +13,8 @@ export const flowToCity = addKeyword<Provider, Database>(EVENTS.ACTION)
     .addAction(async (ctx, { flowDynamic, state }) => {
         const datasource = new MongoCityDatasource();
         const cityRepository = new CityRepositoryImpl(datasource);
-        const cities = await cityRepository.getAll();
+        const cities = (await cityRepository.getAll()).sort((a, b) => a.name.localeCompare(b.name));
+
         await state.update({ cities: cities });
         const message = makeCitiesString(cities);
         return await flowDynamic(message);
@@ -32,12 +33,15 @@ export const flowToCity = addKeyword<Provider, Database>(EVENTS.ACTION)
 
 const makeCitiesString = (cities: CityEntity[]): string => {
     const { chooseCity, backToMainMenu } = strings.es.whatsappBot;
+    // Convierte un número a emojis (ej: 12 -> 1️⃣2️⃣)
+    const numberToEmoji = (num: number) =>
+        num
+            .toString()
+            .split("")
+            .map((d) => NumberEmoji[+d])
+            .join("");
+    // Arma la lista de ciudades con numeración en emojis
+    const citiesList = cities.map((c, i) => `${numberToEmoji(i + 1)} ${c.name}`).join("\n");
 
-    let citiesList = "";
-    cities.forEach((cityEntity, index: number) => {
-        if (index + 1 >= cities.length)
-            return (citiesList = citiesList + `${NumberEmoji[index + 1]} ${cityEntity.name}`);
-        citiesList = citiesList + `${NumberEmoji[index + 1]} ${cityEntity.name}\n`;
-    });
     return `${chooseCity}\n${citiesList}\n${backToMainMenu}`;
 };

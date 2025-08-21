@@ -12,6 +12,7 @@ export class ParkingRoutes {
         const parkingController = new ParkingController(parkingRepository);
 
         router.get("/city/:cityId", parkingController.getByCity);
+        router.get("/", parkingController.getAll);
         router.get("/:parkingId", parkingController.getById);
         router.post("/", parkingController.createParking);
         router.put("/:id", parkingController.updateParking);
