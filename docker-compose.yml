@@ -28,6 +28,8 @@ services:
 
         ADMON_PHONE: ${ADMON_PHONE}
         ADMON_MAIL: ${ADMON_MAIL}
+        JWT_SEED: ${JWT_SEED}
+        WEB_SERVICE_URL: ${WEB_SERVICE_URL}
     ports:
       - 3000:3000
       - 3001:3001
