@@ -1,6 +1,5 @@
-import { LoginResponseInterface } from "../../datasources/auth/auth.datasource";
+import { UserEntity } from "../../../domain/entities";
 import { RegisterUserDto } from "../../dtos";
-import { UserEntity } from "../../entities/user/user.entity";
 
 export abstract class AuthRepository {
     abstract login(email: string, password: string): Promise<UserEntity>;
