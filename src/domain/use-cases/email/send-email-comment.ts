@@ -1,4 +1,4 @@
-import { EmailService } from "../../../presentation/email/email.service";
+import { EmailService } from "src/presentation/services";
 
 interface SendCommentEmailUseCase {
     execute: (

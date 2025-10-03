@@ -1,5 +1,5 @@
+import { MessageService } from "../../../presentation/services";
 import { strings } from "../../../config/strings";
-import { MessageService } from "src/presentation/messages/message.service";
 import { shortenWhatsappLink } from "../url/shorten-url";
 
 interface SendCommentMessageUseCase {

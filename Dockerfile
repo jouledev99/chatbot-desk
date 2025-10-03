@@ -37,7 +37,7 @@ RUN npm install
 # COPY --from=builder /assets/ ./assets
 # COPY --from=builder /dist/ ./dist
 # COPY --from=builder /*.json ./
-# COPY --from=builder /src/ ./src
+# COPY --from=builder /../../../ ./src
 
 # RUN npm install --production --ignore-scripts \
 #     && addgroup -g 1001 -S nodejs && adduser -S -u 1001 nodejs \

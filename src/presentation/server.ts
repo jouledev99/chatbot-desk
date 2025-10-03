@@ -1,11 +1,11 @@
 import { envs } from "../config/plugins/envs.plugin";
-import { WhatsappBot } from "./bot/bot";
+import { WhatsappBot } from "../presentation/services";
 import { MongoDatabase } from "../data/mongo";
 import express, { Router } from "express";
 import path from "path";
-import { ParkingRepositoryImpl } from "../infrastructure/repositories/parking.repository.impl";
-import { ParkingDatasource } from "../domain/datasources/parking.datasource";
-import { MongoParkingDatasource } from "../infrastructure/datasources/mongo.parking.datasource";
+import { ParkingRepositoryImpl } from "../infrastructure/repositories/";
+import { ParkingDatasource } from "../domain/datasources/";
+import { MongoParkingDatasource } from "../infrastructure/datasources/";
 
 interface ServerOptions {
     port: number;

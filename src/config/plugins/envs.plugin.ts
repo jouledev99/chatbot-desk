@@ -19,4 +19,6 @@ export const envs = {
 
     ADMON_PHONE: env.get("ADMON_PHONE").required().asString() ?? "",
     ADMON_MAIL: env.get("ADMON_MAIL").required().asEmailString() ?? "",
+    JWT_SEED: env.get("JWT_SEED").required().asString() ?? "defaultseed",
+    WEB_SERVICE_URL: env.get("WEB_SERVICE_URL").required().asString() ?? "http://localhost:8080",
 };

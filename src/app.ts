@@ -1,5 +1,5 @@
 import { envs } from "./config/plugins/envs.plugin";
-import { AppRoutes } from "./presentation/routes";
+import { AppRoutes } from "./presentation/routes/routes";
 import { Server } from "./presentation/server";
 
 (async () => {
