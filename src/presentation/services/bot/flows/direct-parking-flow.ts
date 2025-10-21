@@ -15,9 +15,12 @@ export const directParkingFlow = addKeyword<Provider, Database>(regexMongoIdToBo
     const message = ctx.body.trim();
     const parkingId = message.split(" ")[2];
     try {
-        const parking = await getParking(parkingId);
 
+        //TODO: IMPLIMENTAR UN SERVICE QUE HAGA ESTO
+        const parking = await getParking(parkingId);
+        //TODO: IMPLIMENTAR UN SERVICE QUE HAGA ESTO
         const city = await getCity(parking.city);
+        
         await state.update({ selectedParking: parking });
         await state.update({ selectedCity: city });
         flowDynamic(`🅿️ ${parking.name}\n🌆 ${city.name}`);

@@ -20,7 +20,7 @@ export class UpdateParkingDto {
     }
 
     static update(props: { [key: string]: any }): [string?, UpdateParkingDto?] {
-        const { name, address, city, rate, email } = props;
+        const {  name, address, city, rate, email } = props;
 
         // if (!name || !address || !city || !rate) return ["You're missing some property", undefined];
         return [undefined, new UpdateParkingDto({ name, address, city, rate, email })];

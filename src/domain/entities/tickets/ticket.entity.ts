@@ -16,9 +16,10 @@ export interface TicketOptions {
     rate: number;
     comment: string;
     ticketType: TicketType;
-    parkingId: string;
+     parkingId: string;
     createdAt: number;
     status: StatusType;
+    users?: string[];
 }
 
 export class TicketEntity {
@@ -30,6 +31,8 @@ export class TicketEntity {
     public ticketType: TicketType;
     public createdAt: number;
     public status: StatusType;
+    public users?: string[];
+
 
     constructor(options: TicketOptions) {
         const {
@@ -41,6 +44,7 @@ export class TicketEntity {
             createdAt = Date.now(),
             status,
             parkingId,
+            users,
         } = options;
         this.phoneOrigin = phoneOrigin;
         this.clientName = clientName;
@@ -50,6 +54,7 @@ export class TicketEntity {
         this.parkingId = parkingId;
         this.createdAt = createdAt;
         this.status = status;
+        this.users = users;
     }
 
     static fromJson = (json: string): TicketEntity => {
@@ -62,8 +67,10 @@ export class TicketEntity {
             parkingId,
             createdAt,
             status,
+            users
         } = JSON.parse(json);
         const ticket = new TicketEntity({
+            users,
             createdAt,
             parkingId,
             phoneOrigin,
@@ -86,9 +93,11 @@ export class TicketEntity {
             parkingId,
             createdAt,
             status,
+            users,
         } = object;
 
         const ticket = new TicketEntity({
+            users,
             phoneOrigin,
             clientName,
             rate,

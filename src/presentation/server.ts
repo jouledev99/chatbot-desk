@@ -4,7 +4,6 @@ import { MongoDatabase } from "../data/mongo";
 import express, { Router } from "express";
 import path from "path";
 import { ParkingRepositoryImpl } from "../infrastructure/repositories/";
-import { ParkingDatasource } from "../domain/datasources/";
 import { MongoParkingDatasource } from "../infrastructure/datasources/";
 
 interface ServerOptions {
