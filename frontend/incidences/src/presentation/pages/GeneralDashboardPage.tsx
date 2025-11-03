@@ -17,7 +17,6 @@ import {
   IconArrowUp,
   IconArrowDown,
   IconMinus,
-  IconX,
   // --- ICONOS DE SIDEBAR ---
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,

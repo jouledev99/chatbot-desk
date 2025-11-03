@@ -43,4 +43,12 @@ export class AuthMongoDatasource implements AuthDatasource {
         if (!user || !user.state) throw CustomError.badRequest(`User with id ${id} doesn't exists`);
         return UserEntity.fromObject(user);
     }
+    async getAll(): Promise<UserEntity[]> {
+        const users = await UserModel.find();
+        return users.map((user: any)=>{
+            
+            const { password, ...userWithoutPassword } = UserEntity.fromObject(user)
+            return userWithoutPassword;
+        });
+    }
 }

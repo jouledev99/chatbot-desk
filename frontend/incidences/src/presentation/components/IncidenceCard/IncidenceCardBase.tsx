@@ -14,10 +14,12 @@ import { useAuth } from '../../context/AuthContext';
 interface Props {
   incidencia: TicketOptions;
   isDragging?: boolean;
-  onUpdateStatus?: (id: number, newStatus: StatusType, assignedTo?: string) => void;
+    parkingsMap: Record<string, { id: string; name: string }>;
+
+  onUpdateStatus?: (_id: string, newStatus: StatusType, assignedTo?: string) => void;
 }
 
-const IncidenceCardBase: React.FC<Props> = ({ incidencia, isDragging = false, onUpdateStatus }) => {
+const IncidenceCardBase: React.FC<Props> = ({ incidencia, isDragging = false, parkingsMap, onUpdateStatus }) => { // <-- AÑADE parkingsMap AQUÍ
   const { width } = useWindowSize();
   const { user } = useAuth();
   const [isAssigneeInfoModalOpen, setIsAssigneeInfoModalOpen] = useState(false);
@@ -34,7 +36,7 @@ const IncidenceCardBase: React.FC<Props> = ({ incidencia, isDragging = false, on
   // Simplificado: Función de release
   const handleReleaseIncidence = () => {
     if (onUpdateStatus && !isSupervisor) {
-      onUpdateStatus(incidencia.id, StatusType.created, undefined);
+      onUpdateStatus(incidencia._id, StatusType.created, undefined);
     }
     setIsAssigneeInfoModalOpen(false);
   };
@@ -46,13 +48,13 @@ const IncidenceCardBase: React.FC<Props> = ({ incidencia, isDragging = false, on
     const shouldAutoAssign = 
       incidencia.status === StatusType.created &&
       (newStatus === StatusType.pending || newStatus === StatusType.in_progress) &&
-      !incidencia.assignedTo &&
+      (!incidencia.users || incidencia.users.length === 0) &&
       isOperator;
 
     onUpdateStatus(
-      incidencia.id, 
+      incidencia._id, 
       newStatus, 
-      shouldAutoAssign ? user?.id : incidencia.assignedTo
+      shouldAutoAssign ? user?.id : (incidencia.users ? incidencia.users[0] : undefined)
     );
   };
 
@@ -62,9 +64,9 @@ const IncidenceCardBase: React.FC<Props> = ({ incidencia, isDragging = false, on
     e.stopPropagation();
 
     if (isAdmin) {
-      setAssignModalMode(incidencia.assignedTo ? 'view' : 'add');
+      setAssignModalMode((incidencia.users && incidencia.users.length > 0) ? 'view' : 'add');
       setIsAssignModalOpen(true);
-    } else if (incidencia.assignedTo) {
+    } else if (incidencia.users && incidencia.users.length > 0) {
       setIsAssigneeInfoModalOpen(true);
     }
   };
@@ -74,9 +76,9 @@ const IncidenceCardBase: React.FC<Props> = ({ incidencia, isDragging = false, on
     if (!onUpdateStatus) return;
 
     if (action === 'delete') {
-      onUpdateStatus(incidencia.id, incidencia.status, undefined);
+      onUpdateStatus(incidencia._id, incidencia.status, undefined);
     } else if (value) {
-      onUpdateStatus(incidencia.id, incidencia.status, value);
+      onUpdateStatus(incidencia._id, incidencia.status, value);
     }
     setIsAssignModalOpen(false);
   };
@@ -101,7 +103,7 @@ const IncidenceCardBase: React.FC<Props> = ({ incidencia, isDragging = false, on
       <div className={`incidencia-card ${incidencia.status} ${isDragging ? 'dragging' : ''} ${isSupervisor ? 'read-only' : ''}`}>
         {/* Header */}
         <div className="card-header">
-          <h3>{incidencia.parkingId}</h3>
+<h3>{parkingsMap[incidencia.parkingId]?.name || incidencia.parkingId}</h3>
           <div className="header-right-content">
             <span className="ticket-type">{incidencia.ticketType}</span>
           </div>
@@ -112,7 +114,7 @@ const IncidenceCardBase: React.FC<Props> = ({ incidencia, isDragging = false, on
           <div onClick={(e) => e.stopPropagation()}>
             <StatusActionButtons
               status={incidencia.status}
-              assignedTo={incidencia.assignedTo}
+              assignedTo={incidencia.users?.[0]}
               onMoveClick={handleStatusUpdate}
             />
           </div>
@@ -124,11 +126,11 @@ const IncidenceCardBase: React.FC<Props> = ({ incidencia, isDragging = false, on
             {renderRatingSection()}
             
             {/* Assignee Icon */}
-            {incidencia.assignedTo && (
+            {(incidencia.users && incidencia.users.length > 0) && (
               <div
                 className="assignee-icon-container"
                 onClick={handleAssigneeClick}
-                title={`Asignado a: ${incidencia.assignedTo}`}
+                title={`Asignado a: ${incidencia.users?.[0]}`}
               >
                 <IconUser stroke={2} size={20} />
               </div>
@@ -144,12 +146,12 @@ const IncidenceCardBase: React.FC<Props> = ({ incidencia, isDragging = false, on
         <div className="assignee-info-modal-overlay" onClick={() => setIsAssigneeInfoModalOpen(false)}>
           <div className="assignee-info-modal-content" onClick={(e) => e.stopPropagation()}>
             <h4>Responsable de la Incidencia</h4>
-            <p className="assignee-name">{incidencia.assignedTo}</p>
+            <p className="assignee-name">{incidencia.users?.[0]}</p>
             <div className="modal-actions">
               <button onClick={() => setIsAssigneeInfoModalOpen(false)} className="button-secondary">
                 Cerrar
               </button>
-              {user?.id === incidencia.assignedTo && !isSupervisor && (
+              {incidencia.users?.includes(user?.id || '') && !isSupervisor && (
                 <button onClick={handleReleaseIncidence} className="button-danger">
                   Liberar
                 </button>
@@ -166,7 +168,7 @@ const IncidenceCardBase: React.FC<Props> = ({ incidencia, isDragging = false, on
           isOpen={isAssignModalOpen}
           onClose={() => setIsAssignModalOpen(false)}
           mode={assignModalMode}
-          currentAssignee={incidencia.assignedTo}
+          currentAssignee={incidencia.users?.[0]}
           onAction={handleAssignModalAction}
         />
       )}

@@ -6,10 +6,12 @@ interface LoginCredentials {
 }
 
 // Usar variables de entorno para la configuración
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
+console.log(typeof import.meta.env.VITE_API_BASE_URL);
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 const AUTH_API_URL = `${API_BASE_URL}/auth`;
 
-// TEMPORAL: Login simulado para desarrollo sin backend
 const USE_MOCK_LOGIN = import.meta.env.VITE_USE_MOCK_LOGIN === 'true';
 
 const mockLogin = async (credentials: LoginCredentials) => {

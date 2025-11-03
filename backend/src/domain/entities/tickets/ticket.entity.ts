@@ -11,18 +11,20 @@ export enum StatusType {
 }
 
 export interface TicketOptions {
+    _id: string;
     phoneOrigin: number;
     clientName: string;
     rate: number;
     comment: string;
     ticketType: TicketType;
-     parkingId: string;
+    parkingId: string;
     createdAt: number;
     status: StatusType;
     users?: string[];
 }
 
 export class TicketEntity {
+    public _id: string;
     public phoneOrigin: number;
     public clientName: string;
     public rate: number;
@@ -36,6 +38,7 @@ export class TicketEntity {
 
     constructor(options: TicketOptions) {
         const {
+            _id,
             phoneOrigin,
             clientName,
             rate,
@@ -46,6 +49,7 @@ export class TicketEntity {
             parkingId,
             users,
         } = options;
+        this._id = _id;
         this.phoneOrigin = phoneOrigin;
         this.clientName = clientName;
         this.rate = rate;
@@ -59,6 +63,7 @@ export class TicketEntity {
 
     static fromJson = (json: string): TicketEntity => {
         const {
+            _id,
             phoneOrigin,
             clientName,
             rate,
@@ -70,6 +75,7 @@ export class TicketEntity {
             users
         } = JSON.parse(json);
         const ticket = new TicketEntity({
+            _id,
             users,
             createdAt,
             parkingId,
@@ -85,6 +91,7 @@ export class TicketEntity {
 
     static fromObject = (object: { [key: string]: any }): TicketEntity => {
         const {
+            _id,
             phoneOrigin,
             clientName,
             rate,
@@ -97,6 +104,7 @@ export class TicketEntity {
         } = object;
 
         const ticket = new TicketEntity({
+            _id,
             users,
             phoneOrigin,
             clientName,

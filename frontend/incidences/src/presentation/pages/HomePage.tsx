@@ -12,7 +12,9 @@ import ConfirmationModal from '../components/ConfirmationModal';
 
 interface Props {
   incidencias: TicketOptions[];
-  onUpdateStatus: (id: number, newStatus: StatusType, assignedTo?: string) => void;
+    parkingsMap: Record<string, { id: string; name: string }>;
+
+onUpdateStatus: (_id: string, newStatus: StatusType, users?: string[]) => void;
   columnStates: Record<StatusType | 'all', ColumnState>;
   onFilterButtonClick: (status: StatusType | 'all') => void;
   onApplyFilter: (status: StatusType | 'all', filters: any) => void;
@@ -23,6 +25,7 @@ interface Props {
 
 const HomePage: React.FC<Props> = ({ 
   incidencias, 
+  parkingsMap,
   onUpdateStatus,
   columnStates,
   onFilterButtonClick,
@@ -74,15 +77,15 @@ const HomePage: React.FC<Props> = ({
     return {
       [StatusType.created]: {
         title: 'Creadas',
-        incidencias: processedIncidencias.filter(inc => inc.status === StatusType.created && (user?.role === 'admin' || user?.role === 'supervisor' || !inc.assignedTo)).slice(0, 4),
+        incidencias: processedIncidencias.filter(inc => inc.status === StatusType.created && (user?.role === 'admin' || user?.role === 'supervisor' || (!inc.users || inc.users.length === 0))).slice(0, 4),
       },
       [StatusType.pending]: {
         title: 'Pendientes',
-incidencias: processedIncidencias.filter(inc => inc.status === StatusType.pending && (user?.role === 'admin' || user?.role === 'supervisor' || inc.assignedTo === user?.id)).slice(0, 6),
+        incidencias: processedIncidencias.filter(inc => inc.status === StatusType.pending && (user?.role === 'admin' || user?.role === 'supervisor' || inc.users?.includes(user?.id || ''))).slice(0, 6),
       },
       [StatusType.in_progress]: {
         title: 'En Progreso',
-incidencias: processedIncidencias.filter(inc => inc.status === StatusType.in_progress && (user?.role === 'admin' || user?.role === 'supervisor' || inc.users?.includes(user?.id))).slice(0, 4),
+incidencias: processedIncidencias.filter(inc => inc.status === StatusType.in_progress && (user?.role === 'admin' || user?.role === 'supervisor' || inc.users?.includes(user?.id || ''))).slice(0, 4),
       },
       [StatusType.resolved]: {
         title: 'Resueltas',
@@ -109,9 +112,9 @@ incidencias: processedIncidencias.filter(inc => inc.status === StatusType.in_pro
                                    (!incidence.users || incidence.users.length === 0);
 
     if (isAssigningFromCreated) {
-      setPendingAction({
-        message: `¿Confirmas que quieres asignarte esta incidencia y moverla a \"${newStatus}\"?`,
-        action: () => onUpdateStatus(_id, newStatus, user?.id)
+        setPendingAction({
+        message: `¿Confirmas que quieres asignarte esta incidencia y moverla a \\\"${newStatus}\\\"?`,
+        action: () => onUpdateStatus(_id, newStatus, user ? [user.id] : undefined)
       });
     } else {
       onUpdateStatus(_id, newStatus);
@@ -218,6 +221,7 @@ incidencias: processedIncidencias.filter(inc => inc.status === StatusType.in_pro
                     />
                   }
                   incidencias={filteredIncidencias}
+                  parkingsMap={parkingsMap}
                   columnClass={key.toLowerCase().replace(/_/g, '-')}
                   onUpdateStatus={handleUpdateStatusWithConfirmation}
                   seeMorePath={`/${key.toLowerCase().replace(/_/g, '-')}`}

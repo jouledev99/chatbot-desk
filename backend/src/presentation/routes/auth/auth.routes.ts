@@ -14,12 +14,14 @@ export class AuthRoutes {
         const datasource = new AuthMongoDatasource();
         const authRepository = new AuthRepositoryImpl(datasource);
         const authService = new AuthService(authRepository, emailService, envs.WEB_SERVICE_URL);
-        const authController = new AuthController(authService);
+        const authController = new AuthController(authService, authRepository);
 
         router.post("/register", authController.registerUser);
         router.post("/login", authController.loginUser);
         router.get("/validate-email/:token", authController.validateEmail);
         router.post("/renew-token/:token", authController.renewToken);
+        router.get("/getAll", authController.getAllUsers);
+
         return router;
     }
 }

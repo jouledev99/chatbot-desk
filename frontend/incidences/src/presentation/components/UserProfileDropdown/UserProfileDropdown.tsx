@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import  { useState, useEffect, useRef } from 'react';
 import { IconUser, IconLogout } from '@tabler/icons-react';
 import { useAuth } from '../../context/AuthContext';
 import './UserProfileDropdown.css';

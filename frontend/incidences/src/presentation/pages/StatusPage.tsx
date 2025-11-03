@@ -14,7 +14,9 @@ import './StatusPage.css'; // Import the new CSS file
 
 interface Props {
   incidencias: TicketOptions[];
-  onUpdateStatus: (id: number, newStatus: StatusType) => void;
+    parkingsMap: Record<string, { id: string; name: string }>;
+
+  onUpdateStatus: (_id: string, newStatus: StatusType) => void;
   columnStates: Record<StatusType, ColumnState>;
   onFilterButtonClick: (status: StatusType) => void;
   onApplyFilter: (status: StatusType, filters: any) => void;
@@ -33,6 +35,7 @@ const statusMap: { [key: string]: { dataValue: StatusType; title: string } } = {
 
 const StatusPage: React.FC<Props> = ({ 
     incidencias, 
+    parkingsMap,
     onUpdateStatus,
     columnStates,
     onApplyFilter,
@@ -68,10 +71,10 @@ const StatusPage: React.FC<Props> = ({
       if (user?.role === 'operador') {
       if (statusInfo.dataValue === StatusType.created) {
         // Para 'Creadas', los operadores solo ven las incidencias no asignadas
-        filteredIncidencias = filteredIncidencias.filter(inc => !inc.assignedTo);
+        filteredIncidencias = filteredIncidencias.filter(inc => !inc.users || inc.users.length === 0);
       } else {
         // Para los demás estados, los operadores solo ven las incidencias asignadas a ellos
-        filteredIncidencias = filteredIncidencias.filter(inc => inc.assignedTo === user.id);
+        filteredIncidencias = filteredIncidencias.filter(inc => inc.users?.includes(user.id));
       }
     }
 
@@ -123,14 +126,15 @@ const StatusPage: React.FC<Props> = ({
             <div className="focused-grid">
                 {paginatedIncidencias.map(incidencia => (
                     <div
-                        key={incidencia.id}
+                        key={incidencia._id}
                         style={{ cursor: 'pointer' }}
-                        onClick={() => navigate(`/incidencias/${incidencia.id}`, { state: { from: location.pathname } })}
+                        onClick={() => navigate(`/incidencias/${incidencia._id}`, { state: { from: location.pathname } })}
                     >
                         <IncidenceCardBase
-                            incidencia={incidencia}
-                            onUpdateStatus={onUpdateStatus}
-                        />
+    incidencia={incidencia}
+    parkingsMap={parkingsMap} // <-- AÑADE ESTA LÍNEA
+    onUpdateStatus={onUpdateStatus}
+/>
                     </div>
                 ))}
             </div>

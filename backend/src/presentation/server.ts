@@ -38,13 +38,15 @@ export class Server {
         this.app.use(express.urlencoded({ extended: true }));
 
         //* Public Folder
-        this.app.use(express.static(this.publicPath));
+        const publicPath = path.join(__dirname, `../../public`);
+        this.app.use(express.static(publicPath));
 
         //*ROUTES
         this.app.use("/api", this.routes);
+        
         //*SPA
         this.app.get("*", (req, res) => {
-            const indexPath = path.join(__dirname + `../../${this.publicPath}/index.html`);
+            const indexPath = path.join(__dirname, `../../public/index.html`);
             res.sendFile(indexPath);
         });
 

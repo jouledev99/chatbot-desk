@@ -11,8 +11,9 @@ interface Props {
   title: React.ReactNode;
   toolbar: React.ReactNode;
   incidencias: TicketOptions[];
+  parkingsMap: Record<string, { id: string; name: string }>; // <-- ASEGÚRATE QUE ESTA LÍNEA ESTÉ AQUÍ
   columnClass: string;
-  onUpdateStatus: (id: number, newStatus: StatusType, assignedTo?: string) => void;
+  onUpdateStatus: (_id: string, newStatus: StatusType, assignedTo?: string) => void;
   droppableId: string;
   seeMorePath?: string;
   onStatisticsClick?: () => void;
@@ -23,6 +24,7 @@ const IncidenceColumn: React.FC<Props> = ({
   toolbar, 
   incidencias, 
   columnClass, 
+  parkingsMap,
   onUpdateStatus, 
   droppableId, 
   seeMorePath, 
@@ -59,8 +61,9 @@ const IncidenceColumn: React.FC<Props> = ({
           >
             {incidencias.map((incidencia, index) => (
               <IncidenceCard
-                key={incidencia.id}
+                key={incidencia._id}
                 incidencia={incidencia}
+                parkingsMap={parkingsMap}
                 onUpdateStatus={onUpdateStatus}
                 index={index}
               />

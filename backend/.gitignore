@@ -11,3 +11,7 @@ node_modules
 db.json
 
 tsconfig.tsbuildinfo
+
+# Ignorar la carpeta de la base de datos local y los artefactos de build del frontend
+mongo/
+public/

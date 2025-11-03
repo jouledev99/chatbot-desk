@@ -7,11 +7,13 @@ import { useAuth } from '../../context/AuthContext';
 
 interface Props {
   incidencia: TicketOptions;
-  onUpdateStatus: (id: number, newStatus: any, assignedTo?: string) => void;
+    parkingsMap: Record<string, { id: string; name: string }>; 
+
+  onUpdateStatus: (_id: string, newStatus: any, assignedTo?: string) => void;
   index: number;
 }
 
-const IncidenceCard: React.FC<Props> = ({ incidencia, index, onUpdateStatus }) => {
+const IncidenceCard: React.FC<Props> = ({ incidencia, index,parkingsMap, onUpdateStatus }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const wasDragging = useRef(false);
@@ -20,7 +22,7 @@ const IncidenceCard: React.FC<Props> = ({ incidencia, index, onUpdateStatus }) =
   const isDragDisabled = user?.role === 'supervisor';
 
   return (
-    <Draggable draggableId={incidencia.id.toString()} index={index} isDragDisabled={isDragDisabled}>
+    <Draggable draggableId={incidencia._id} index={index} isDragDisabled={isDragDisabled}>
       {(provided, snapshot) => {
         if (snapshot.isDragging) {
           wasDragging.current = true;
@@ -34,17 +36,19 @@ const IncidenceCard: React.FC<Props> = ({ incidencia, index, onUpdateStatus }) =
               ...provided.draggableProps.style,
               ...(isDragDisabled ? { cursor: 'not-allowed' } : {}),
             }}
-            onClick={() => {
-              if (wasDragging.current) {
-                wasDragging.current = false;
-                return;
-              }
-              navigate(`/incidencias/${incidencia.id}`, { state: { from: location.pathname } });
-            }}
+         onClick={() => {
+  console.log("INCIDENCIA AL HACER CLIC:", incidencia); // <-- AÑADE ESTA LÍNEA
+  if (wasDragging.current) {
+    wasDragging.current = false;
+    return;
+  }
+  navigate(`/incidencias/${incidencia._id}`, { state: { from: location.pathname } });
+}}
           >
             <IncidenceCardBase
               incidencia={incidencia}
               isDragging={snapshot.isDragging}
+              parkingsMap={parkingsMap}
               onUpdateStatus={onUpdateStatus}
             />
           </div>

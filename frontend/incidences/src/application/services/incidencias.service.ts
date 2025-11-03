@@ -83,12 +83,27 @@ const getAllIncidenciasReal = async (page: number, limit: number): Promise<Ticke
   return data;
 };
 
-const updateIncidenciaStatusReal = async (_id: string, status: StatusType): Promise<TicketOptions> => {
-  const response = await fetch(`${API_URL}/${_id}/status`, {
+const updateIncidenciaStatusReal = async (_id: string, status: StatusType, users?: string[]): Promise<TicketOptions> => {
+
+  // Preparamos el payload de 'users' de forma dinámica
+  let usersPayload: string | string[] | undefined = users;
+  if (users && users.length === 1) {
+    // Si solo hay un usuario, lo enviamos como string para que coincida con Postman
+    usersPayload = users[0];
+  }
+  // Si hay 0 o más de 1, se envía el array como está.
+
+  const body = {
+    status,
+    users: usersPayload
+  };
+
+const response = await fetch(`${API_URL}/${_id}`, {
     method: 'PUT',
     headers: getAuthHeaders(),
-    body: JSON.stringify({ status }),
+    body: JSON.stringify(body),
   });
+
   if (!response.ok) {
     if (response.status === 401) {
       console.error("Unauthorized access. Token might be invalid or expired. Logging out.");

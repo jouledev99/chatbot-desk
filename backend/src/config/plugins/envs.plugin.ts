@@ -2,8 +2,8 @@ import "dotenv/config";
 import * as env from "env-var";
 
 export const envs = {
-    PORT: env.get("PORT").required().asPortNumber() ?? 8080,
-    PORT_BOT: env.get("PORT_BOT").required().asPortNumber() ?? 8081,
+    PORT: env.get("PORT").required().asPortNumber() ?? 3000,
+    PORT_BOT: env.get("PORT_BOT").required().asPortNumber() ?? 3001,
     PUBLIC_PATH: env.get("PUBLIC_PATH").required().asString() ?? "public",
     // ASSISTANT_ID: env.get("ASSISTANT_ID").required().asString(),
     // OPENAI_API_KEY: env.get("OPENAI_API_KEY").required().asString(),
@@ -20,5 +20,5 @@ export const envs = {
     ADMON_PHONE: env.get("ADMON_PHONE").required().asString() ?? "",
     ADMON_MAIL: env.get("ADMON_MAIL").required().asEmailString() ?? "",
     JWT_SEED: env.get("JWT_SEED").required().asString() ?? "defaultseed",
-    WEB_SERVICE_URL: env.get("WEB_SERVICE_URL").required().asString() ?? "http://localhost:8080",
+    WEB_SERVICE_URL: env.get("WEB_SERVICE_URL").required().asString() ?? "http://localhost:3000",
 };

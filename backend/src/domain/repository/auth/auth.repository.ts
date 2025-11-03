@@ -6,4 +6,6 @@ export abstract class AuthRepository {
     abstract register(registerUserDto: RegisterUserDto): Promise<UserEntity>;
     abstract validateEmail(email: string): Promise<UserEntity>;
     abstract renewToken(id: string): Promise<UserEntity>;
+    abstract getAll(): Promise<UserEntity[]>;
+    
 }

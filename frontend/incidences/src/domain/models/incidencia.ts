@@ -8,7 +8,7 @@ export type TicketType = typeof TicketType[keyof typeof TicketType];
 export const StatusType = {
   created: "CREATED",
   pending: "PENDING",
-  in_progress: "IN_RPROGRESS",
+  in_progress: "IN_PROGRESS",
   resolved: "RESOLVED",
 } as const;
 export type StatusType = typeof StatusType[keyof typeof StatusType];

@@ -1,9 +1,13 @@
-import { Request, Response } from "express";
+import { Request, Response, RequestHandler } from "express";
 import { LoginUserDto, RegisterUserDto } from "../../../domain/dtos";
 import { AuthService, ErrorService } from "../../services";
+import { AuthRepository } from "src/domain/repository";
 
 export class AuthController {
-    constructor(private readonly authService: AuthService) {}
+    
+    constructor(private readonly authService: AuthService,
+        private readonly UserRepository: AuthRepository
+    ) {}
 
     registerUser = (req: Request, res: Response) => {
         const [error, registerUserDto] = RegisterUserDto.create(req.body);
@@ -17,7 +21,6 @@ export class AuthController {
     loginUser = (req: Request, res: Response) => {
         console.log('Request Body:', req.body);
         const [error, loginUserDto] = LoginUserDto.create(req.body);
-        console.log('Login DTO Error:', error);
         if (error) return res.status(400).json({ error });
         this.authService
             .loginUser(loginUserDto!)
@@ -40,4 +43,14 @@ export class AuthController {
             .then((user) => res.json(user))
             .catch((error) => ErrorService.handleApiError(error, res));
     };
+
+    public getAllUsers: RequestHandler = async (req: Request, res: Response) => {
+    
+            try {
+                const users = await this.UserRepository.getAll();
+                return res.json(users);
+            } catch (error) {
+                res.status(400).json({ error });
+            }
+        };
 }

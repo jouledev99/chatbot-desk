@@ -20,10 +20,11 @@ export const calculateResolvedByType = (incidencias: TicketOptions[]): ChartData
 
 // Calculates the count of resolved incidences grouped by assignee
 export const calculateResolvedByAssignee = (incidencias: TicketOptions[]): ChartData[] => {
-  const resolved = incidencias.filter(inc => inc.status === StatusType.resolved && inc.assignedTo);
+  const resolved = incidencias.filter(inc => inc.status === StatusType.resolved && inc.users && inc.users.length > 0);
   const byAssignee = resolved.reduce((acc, inc) => {
-    const assignee = inc.assignedTo!;
-    acc[assignee] = (acc[assignee] || 0) + 1;
+    inc.users!.forEach(assignee => {
+      acc[assignee] = (acc[assignee] || 0) + 1;
+    });
     return acc;
   }, {} as Record<string, number>);
 
@@ -45,10 +46,11 @@ export const calculateIncidencesByType = (incidencias: TicketOptions[]): ChartDa
 
 // Calculates the count of incidences grouped by assignee
 export const calculateIncidencesByAssignee = (incidencias: TicketOptions[]): ChartData[] => {
-  const withAssignee = incidencias.filter(inc => inc.assignedTo);
+  const withAssignee = incidencias.filter(inc => inc.users && inc.users.length > 0);
   const byAssignee = withAssignee.reduce((acc, inc) => {
-    const assignee = inc.assignedTo!;
-    acc[assignee] = (acc[assignee] || 0) + 1;
+    inc.users!.forEach(assignee => {
+      acc[assignee] = (acc[assignee] || 0) + 1;
+    });
     return acc;
   }, {} as Record<string, number>);
 
@@ -158,17 +160,26 @@ export const calculateIncidenceAging = (incidences: TicketOptions[]) => {
   return Object.entries(agingBuckets).map(([name, value]) => ({ name, value }));
 };
 
-export const calculateAvgTimeByAssignee = (incidences: TicketOptions[]) => {
+export const calculateAvgTimeByAssignee = (incidencias: TicketOptions[]) => {
   const now = Date.now();
 
   // Paso 1: Agrupar todas las incidencias por responsable
   const incidentsByAssignee: { [key: string]: TicketOptions[] } = {};
-  incidences.forEach(inc => {
-    const assignee = inc.assignedTo || 'Sin Asignar'; // Usar "Sin Asignar" si no hay nadie
-    if (!incidentsByAssignee[assignee]) {
-      incidentsByAssignee[assignee] = [];
+  incidencias.forEach(inc => {
+    if (inc.users && inc.users.length > 0) {
+      inc.users.forEach(assignee => {
+        if (!incidentsByAssignee[assignee]) {
+          incidentsByAssignee[assignee] = [];
+        }
+        incidentsByAssignee[assignee].push(inc);
+      });
+    } else {
+      const assignee = 'Sin Asignar';
+      if (!incidentsByAssignee[assignee]) {
+        incidentsByAssignee[assignee] = [];
+      }
+      incidentsByAssignee[assignee].push(inc);
     }
-    incidentsByAssignee[assignee].push(inc);
   });
 
   // Paso 2: Calcular el tiempo promedio para cada grupo de incidencias

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StatusType } from '../../../domain/models/incidencia';
 import './StatusActionButtons.css';
-import { IconPlayerPause, IconPlayerPlay, IconCircleCheck, IconBan } from '@tabler/icons-react';
+import { IconPlayerPause, IconPlayerPlay, IconCircleCheck } from '@tabler/icons-react';
 
 interface Props {
   status: StatusType;

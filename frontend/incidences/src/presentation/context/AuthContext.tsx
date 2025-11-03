@@ -2,7 +2,7 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 import { login as loginService } from '../../application/services/auth.service';
 import { useNavigate } from 'react-router-dom';
 
-interface User {
+export interface User {
   id: string;
   username: string;
   email: string;

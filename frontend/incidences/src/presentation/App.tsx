@@ -4,6 +4,7 @@ import './App.css';
 import type { TicketOptions } from '../domain/models/incidencia';
 import { StatusType } from '../domain/models/incidencia';
 import { getAllIncidencias, updateIncidenciaStatus } from '../application/services/incidencias.service';
+import { getParkingById } from '../application/services/parkings.service';
 import HomePage from './pages/HomePage';
 import StatusPage from './pages/StatusPage';
 import IncidenceDetailPage from './pages/IncidenceDetailPage';
@@ -29,8 +30,16 @@ export type ColumnState = {
 //y maneja el estado global de la aplicacion
 //ademas de definir las rutas principales de la aplicacion
 //y manejar la logica de negocio principal
+interface ParkingData {
+  id: string;
+  name: string;
+  address: string;
+  city: string;
+}
+
 function App() {
   const [incidencias, setIncidencias] = useState<TicketOptions[]>([]);
+  const [parkingsMap, setParkingsMap] = useState<Record<string, ParkingData>>({});
   const [loading, setLoading] = useState(true);
   const location = useLocation();
   const navigate = useNavigate();
@@ -84,45 +93,61 @@ function App() {
     setColumnStates(prev => ({ ...prev, [status]: { ...prev[status], sortOrder } }));
   };
 //este useEffect se encarga de cargar las incidencias desde el servicio
+// ESTE ES EL CÓDIGO A REEMPLAZAR
+ // ESTE ES EL CÓDIGO NUEVO Y MEJORADO
   useEffect(() => {
-    //definimos una funcion asincrona para cargar las incidencias
-    const loadIncidencias = async () => {
+    const loadIncidenciasAndParkings = async () => {
       setLoading(true);
       try {
-        const data = await getAllIncidencias(1,1000);
+        // 1. Pedimos las incidencias
+        const data = await getAllIncidencias(1, 1000);
         const sortedData = data.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
         setIncidencias(sortedData);
+
+        // 2. Extraemos los IDs únicos de los parkings y preparamos las llamadas a la API
+        const parkingIds = [...new Set(sortedData.map(inc => inc.parkingId))];
+        const parkingPromises = parkingIds.map(id => getParkingById(id));
+        
+        // 3. Ejecutamos todas las llamadas en paralelo y esperamos a que terminen
+        const parkingsData = await Promise.all(parkingPromises);
+
+        // 4. Creamos el "mapa" de parkings para búsqueda rápida
+        const newParkingsMap = parkingsData.reduce((acc, parking) => {
+          if (parking) { 
+            acc[parking.id] = parking;
+          }
+          return acc;
+        }, {} as Record<string, ParkingData>);
+
+        // 5. Guardamos el mapa en el estado
+        setParkingsMap(newParkingsMap);
+
       } catch (error) {
-        console.error(error);
-
-
-
+        console.error("Error loading initial data:", error);
       } finally {
         setLoading(false);
       }
     };
-//si el usuario esta autenticado, cargamos las incidencias
+
     if (isAuthenticated) {
-      loadIncidencias();
-    }
-    //si no, limpiamos las incidencias y dejamos de cargar
-    else {
+      loadIncidenciasAndParkings();
+    } else {
+      // Limpiamos todos los datos al hacer logout
       setIncidencias([]);
+      setParkingsMap({});
       setLoading(false);
     }
-    //el efecto se vuelve a ejecutar cuando cambia isAuthenticated
   }, [isAuthenticated]);
-
   //esta funcion maneja la actualizacion del estado de una incidencia
-  const handleUpdateStatus = async (_id: string, newStatus: StatusType) => {
-    //actualizamos el estado de la incidencia en el backend
-    try {
-      const updatedIncidencia = await updateIncidenciaStatus(_id, newStatus);
-      setIncidencias(prev => prev.map(inc => inc._id === updatedIncidencia._id ? updatedIncidencia : inc));
-    } catch (error) {
-      console.error(error);
-    }
-  };
+const handleUpdateStatus = async (_id: string, newStatus: StatusType, users?: string[]) => {
+  try {
+    // Le pasamos el nuevo array de usuarios al servicio
+    const updatedIncidencia = await updateIncidenciaStatus(_id, newStatus, users);
+    setIncidencias(prev => prev.map(inc => inc._id === updatedIncidencia._id ? updatedIncidencia : inc));
+  } catch (error) {
+    console.error(error);
+  }
+};
 //el return retorna el JSX que define la estructura visual del componente
   return (
     <div className="App">
@@ -146,6 +171,7 @@ function App() {
                 loading ? <p>Cargando incidencias...</p> : 
                 <HomePage 
                   incidencias={incidencias} 
+                    parkingsMap={parkingsMap} 
                   onUpdateStatus={handleUpdateStatus}
                   columnStates={columnStates}
                   onFilterButtonClick={handleFilterButtonClick}
@@ -176,6 +202,8 @@ function App() {
               element={
                 <StatusPage 
                   incidencias={incidencias} 
+                    parkingsMap={parkingsMap}
+
                   onUpdateStatus={handleUpdateStatus} 
                   columnStates={columnStates}
                   onFilterButtonClick={handleFilterButtonClick}
@@ -189,7 +217,8 @@ function App() {
             />
             <Route 
               path="/incidencias/:id" 
-              element={<IncidenceDetailPage incidencias={incidencias} onUpdateStatus={handleUpdateStatus} />} 
+              element={<IncidenceDetailPage incidencias={incidencias}   parkingsMap={parkingsMap}
+onUpdateStatus={handleUpdateStatus} />} 
             />
           </Route>
         </Routes>

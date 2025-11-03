@@ -19,4 +19,7 @@ export class AuthRepositoryImpl implements AuthRepository {
     renewToken(id: string):  Promise<UserEntity> {
         return this.authDatasource.renewToken(id);
     }
+    getAll(): Promise<UserEntity[]> {
+        return this.authDatasource.getAll();
+    }
 }

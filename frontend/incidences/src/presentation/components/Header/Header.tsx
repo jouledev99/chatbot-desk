@@ -6,7 +6,6 @@ import type { ColumnState } from '../../App.tsx';
 import { StatusType } from '../../../domain/models/incidencia';
 import { useAuth } from '../../context/AuthContext';
 import { IconSettings } from '@tabler/icons-react';
-import ViewSwitcher from '../ViewSwitcher/ViewSwitcher';
 import AddUserModal from '../AddUserModal/AddUserModal';
 import { Drawer } from '../Drawer/Drawer';
 import { register } from '../../../application/services/auth.service';
@@ -39,11 +38,9 @@ const Header: React.FC<HeaderProps> = ({
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const canViewDashboards = user?.role === 'admin' || user?.role === 'supervisor';
-  const isDashboardView = location.pathname.startsWith('/dashboard');
 
   const statusPageRegex = /^\/(created|pending|in-progress|resolved)$/;
   const isStatusPage = statusPageRegex.test(location.pathname);
-  const isKanbanView = location.pathname === '/' || isStatusPage;
 
   const currentStatusKey = location.pathname.substring(1);
   const currentStatus = statusKeyMap[currentStatusKey];
@@ -71,8 +68,8 @@ const Header: React.FC<HeaderProps> = ({
       <div className="header-left">
         <img src="/accesblanco.png" alt="B2Park Logo" className="header-logo" />
         <div className="header-actions">
-          {canViewDashboards && (
-            <ViewSwitcher isKanbanView={isKanbanView} isDashboardView={isDashboardView} />
+         {canViewDashboards && (
+            null
           )}
           {(isStatusPage || location.pathname === '/') && (
             <CategoryToolbar

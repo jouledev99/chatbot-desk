@@ -31,8 +31,7 @@ services:
         JWT_SEED: ${JWT_SEED}
         WEB_SERVICE_URL: ${WEB_SERVICE_URL}
     ports:
-      - 3000:3000
-      - 3001:3001
+      - "0.0.0.0:3000:3000"
   mongo-db:
       image: mongo:6.0.6
       restart: always

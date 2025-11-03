@@ -30,8 +30,8 @@ const generateMockIncidences = (count: number): TicketOptions[] => {
 
   for (let i = 1; i <= count; i++) {
     incidents.push({
-      id: i,
-      phoneOrigin: `555-01${String(i).padStart(2, '0')}`,
+      _id: `mock-ticket-id-${i}`,
+      phoneOrigin: 5550100000 + i,
       clientName: clientNames[Math.floor(Math.random() * clientNames.length)],
       rate: null, // Always null for 'CREATED' status
       comment: `Incidencia ${i}: ${comments[Math.floor(Math.random() * comments.length)]}`,
@@ -39,7 +39,7 @@ const generateMockIncidences = (count: number): TicketOptions[] => {
       parkingId: locations[Math.floor(Math.random() * locations.length)],
       createdAt: now - (Math.floor(Math.random() * 15) * 1000 * 60 * 60 * 24), // Randomly within last 15 days
       status: StatusType.created, // Always 'CREATED'
-      assignedTo: undefined, // Always unassigned for 'CREATED' status
+      users: [], // Always unassigned for 'CREATED' status
       resolvedAt: null, // Always null for 'CREATED' status
     });
   }
