@@ -10,11 +10,13 @@ export class TicketParkingDatasourceMongo implements TicketDatasource {
         await ticket.save();
         return TicketEntity.fromObject(ticket);
     }
-    async getById(ticketId: string): Promise<TicketEntity> {
-        const ticket = await TicketModel.findById(ticketId);
-        if (!ticket) throw new Error("Ticket not found");
-        return TicketEntity.fromObject(ticket);
-    }
+  async getById(ticketId: string): Promise<TicketEntity> {
+    const ticket = await TicketModel.findById(ticketId)
+        .populate('users', 'name email rol'); // <-- AÑADE ESTA LÍNEA
+
+    if (!ticket) throw new Error("Ticket not found");
+    return TicketEntity.fromObject(ticket);
+}
     async updateTicket(ticketId: string, updateTicketDto: UpdateTicketDto): Promise<TicketEntity> {
         const ticket = await TicketModel.findByIdAndUpdate(ticketId, updateTicketDto.values, { new: true });
         if (!ticket) throw new Error("Ticket not found");
