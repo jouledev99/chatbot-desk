@@ -9,6 +9,7 @@ services:
     environment:
         PORT: ${PORT}
         PORT_BOT: ${PORT_BOT}
+        CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
         PUBLIC_PATH: ${PUBLIC_PATH}
 
         MONGO_URL: ${MONGO_URL}
@@ -31,7 +32,7 @@ services:
         JWT_SEED: ${JWT_SEED}
         WEB_SERVICE_URL: ${WEB_SERVICE_URL}
     ports:
-      - "0.0.0.0:3000:3000"
+      - "127.0.0.1:3000:3000"
   mongo-db:
       image: mongo:6.0.6
       restart: always
@@ -41,4 +42,4 @@ services:
       volumes:
         - ./mongo:/data/db
       ports:
-        - 27017:27017
+        - "127.0.0.1:27017:27017"

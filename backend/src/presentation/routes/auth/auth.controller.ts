@@ -19,7 +19,7 @@ export class AuthController {
     };
 
     loginUser = (req: Request, res: Response) => {
-        console.log('Request Body:', req.body);
+
         const [error, loginUserDto] = LoginUserDto.create(req.body);
         if (error) return res.status(400).json({ error });
         this.authService

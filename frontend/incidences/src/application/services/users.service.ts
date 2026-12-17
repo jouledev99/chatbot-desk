@@ -8,7 +8,7 @@ export interface UserData {
 }
 
 // URL base de tu API. Ajústala si es necesario.
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
 
 /**
  * Obtiene todos los usuarios de la API.
@@ -17,7 +17,8 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
  */
 export const getAllUsers = async (): Promise<UserData[]> => {
   try {
-    const response = await fetch(`${API_BASE_URL}/users`);
+    const token = localStorage.getItem("token");
+    const response = await fetch(`${API_BASE_URL}/users`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
 
     if (!response.ok) {
       throw new Error(`Error fetching users: ${response.statusText}`);
@@ -25,7 +26,7 @@ export const getAllUsers = async (): Promise<UserData[]> => {
 
     const data = await response.json();
     // Asumimos que la API devuelve { ok: true, users: [...] }
-    return data.users || []; 
+    return Array.isArray(data) ? data : data.users || []; 
   } catch (error) {
     console.error("Failed to get all users:", error);
     return []; // Devuelve array vacío en caso de error para no bloquear la app.
