@@ -33,7 +33,11 @@ export class Server {
         //WhatsappBot.startBotServer(envs.PORT_BOT);
 
         //*MIDDLEWARES
-        this .app.use(cors());
+        const allowedOrigins = new Set((process.env.CORS_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173").split(",").map(value => value.trim()).filter(Boolean));
+        this.app.disable("x-powered-by");
+        this.app.use(cors({
+            origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)),
+        }));
         this.app.use(express.json());
         this.app.use(express.urlencoded({ extended: true }));
 

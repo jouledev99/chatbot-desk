@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuthenticated, requireAdministrator } from "../../middleware/access";
 import { AuthController } from "./auth.controller";
 import { envs } from "../../../config";
 import { AuthService, EmailService } from "../../../presentation/services";
@@ -20,7 +21,7 @@ export class AuthRoutes {
         router.post("/login", authController.loginUser);
         router.get("/validate-email/:token", authController.validateEmail);
         router.post("/renew-token/:token", authController.renewToken);
-        router.get("/getAll", authController.getAllUsers);
+        router.get("/getAll", requireAuthenticated, requireAdministrator, authController.getAllUsers);
 
         return router;
     }
